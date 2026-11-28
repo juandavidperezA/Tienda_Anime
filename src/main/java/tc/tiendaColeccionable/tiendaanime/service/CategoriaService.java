@@ -1,4 +1,4 @@
-package service;
+package tc.tiendaColeccionable.tiendaanime.service;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

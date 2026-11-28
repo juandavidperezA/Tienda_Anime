@@ -12,7 +12,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import service.CategoriaService;
+import tc.tiendaColeccionable.tiendaanime.service.CategoriaService;
 import tc.tiendaColeccionable.tiendaanime.dto.CategoriasRequest;
 import tc.tiendaColeccionable.tiendaanime.dto.CategoriasResponse;
 
