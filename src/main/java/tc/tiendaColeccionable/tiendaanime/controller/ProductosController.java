@@ -51,7 +51,7 @@ public class ProductosController {
         return ResponseEntity.ok(productosService.buscarPorCategoria(categoriaId));
     }
 
-    @GetMapping("/Nombre/{nombreProducto}")
+    @GetMapping("/nombre/{nombreProducto}")
     @Operation(summary = "Buscar producto por su nombre")
     public ResponseEntity<List<ProductoResponse>> buscarPorNombre(@NotBlank @PathVariable("nombreProducto") String nombreProducto){
         return ResponseEntity.ok(productosService.buscarPorNombre(nombreProducto));
