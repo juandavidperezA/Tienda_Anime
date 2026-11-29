@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Tienda Anime | Acceso</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/login.js"></script>
+</head>
+
+<body class="login-body">
+    <main class="login-container">
+        <section class="visual-panel">
+            <div class="logo">TIENDA<span>ANIME</span></div><img class="login-image" src="img/login_img.png"
+                alt="Mascota anime con peluches">
+            <h2>Tu pasión.<br>Tu <em>universo.</em></h2>
+            <p>Figuras, coleccionables y mucho más.<br>Descubre tu lado geek.</p>
+        </section>
+        <section class="login-panel"><small>● ACCESO A TU CUENTA</small>
+            <h1>Bienvenido de nuevo</h1>
+            <p>Inicia sesión y continúa tu aventura.</p>
+            <form id="login-form"><label>Correo electrónico<input type="email" name="email" autocomplete="email"
+                        required placeholder="correo@ejemplo.com"></label><label>Contraseña<input type="password"
+                        name="password" autocomplete="current-password" required placeholder="••••••••"></label><button
+                    disabled>INICIAR SESIÓN →</button></form>
+            <p class="notice">Autenticación pendiente de implementación en Spring Boot.</p><button id="register"
+                class="secondary" disabled>Registrarse (pendiente)</button>
+            <hr><a class="button" href="store.html?demo=admin">Explorar como administrador</a><a
+                class="button secondary" href="store.html?demo=cliente">Explorar como cliente</a><a
+                href="store.html?mode=api">Probar API de categorías</a>
+        </section>
+    </main>
+</body>
+
+</html>
