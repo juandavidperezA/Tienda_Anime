@@ -16,7 +16,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/Productos")
+@RequestMapping("/api/productos")
 @Tag(name = "Productos", description = "Creacion y consulta de productos")
 public class ProductosController {
     private final ProductosService productosService;
@@ -51,7 +51,7 @@ public class ProductosController {
         return ResponseEntity.ok(productosService.buscarPorCategoria(categoriaId));
     }
 
-    @GetMapping("/{nombreProducto}")
+    @GetMapping("/Nombre/{nombreProducto}")
     @Operation(summary = "Buscar producto por su nombre")
     public ResponseEntity<List<ProductoResponse>> buscarPorNombre(@NotBlank @PathVariable("nombreProducto") String nombreProducto){
         return ResponseEntity.ok(productosService.buscarPorNombre(nombreProducto));

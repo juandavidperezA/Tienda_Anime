@@ -19,7 +19,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/Pedidos")
+@RequestMapping("/api/pedidos")
 @Tag(name = "Pedidos",description = "Creacion y consultas de pedidos")
 public class PedidoController {
     private final PedidoService pedidoService;
