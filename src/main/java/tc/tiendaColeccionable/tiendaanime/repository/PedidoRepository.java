@@ -21,7 +21,7 @@ public interface PedidoRepository extends JpaRepository<Pedidos, Long> {
 
     @EntityGraph(attributePaths = {
             "detalles",
-            "detalles.producto"
+            "detalles.productos"
     })
     Optional<Pedidos> findByIdAndUsuario_Id(
             Long id,
@@ -30,7 +30,7 @@ public interface PedidoRepository extends JpaRepository<Pedidos, Long> {
 
     @EntityGraph(attributePaths = {
             "detalles",
-            "detalles.producto"
+            "detalles.productos"
     })
     List<Pedidos> findByUsuario_Id(Long usuarioId);
 }

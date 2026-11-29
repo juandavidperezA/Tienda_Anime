@@ -2,7 +2,7 @@ package tc.tiendaColeccionable.tiendaanime.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,7 +19,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/API/Pedidos")
+@RequestMapping("/api/Pedidos")
 @Tag(name = "Pedidos",description = "Creacion y consultas de pedidos")
 public class PedidoController {
     private final PedidoService pedidoService;

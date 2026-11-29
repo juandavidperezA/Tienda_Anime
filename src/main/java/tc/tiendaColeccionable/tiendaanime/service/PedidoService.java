@@ -47,7 +47,7 @@ public class PedidoService {
     @Transactional
     @PreAuthorize("hasAnyRole('CLIENTE', 'ADMIN')")
     public PedidosResponse crear(@NotNull @Valid PedidosRequest pedidosRequest){
-        Usuarios usuarios= usuariosRepository.findById(pedidosRequest.usuarioId()).orElseThrow(()->new IllegalArgumentException("No existe un usuario con ese ID=" + pedidosRequest.usuarioId()));
+        Usuarios usuarios= usuariosRepository.findById(pedidosRequest()).orElseThrow(()->new IllegalArgumentException("No existe un usuario con ese ID=" + pedidosRequest.usuarioId()));
 
         Pedidos pedidos= new Pedidos(usuarios);
 

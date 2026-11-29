@@ -6,9 +6,6 @@ import java.util.List;
 
 public record PedidosRequest(
 
-        @NotNull
-        @Positive
-        Long usuarioId,
 
         @NotEmpty
         @Valid
