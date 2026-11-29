@@ -29,7 +29,7 @@ public class JwtService {
     public JwtService(JwtEncoder encoder,
                       @Value("${app.jwt.issuer}") String issuer,
                       @Value("${app.jwt.audience}") String audience,
-                      @Value("${app.cors.allowed-origins}") long ttlSeconds) {
+                      @Value("${app.jwt.ttl-seconds}") long ttlSeconds) {
         if(ttlSeconds <=0 || ttlSeconds> 3600){
             throw new IllegalArgumentException("La duracion del JWT debe estar entre 1 y 3600 segundos");
         }
