@@ -2,11 +2,14 @@ package tc.tiendaColeccionable.tiendaanime.service;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import tc.tiendaColeccionable.tiendaanime.dto.LoginRequest;
 import tc.tiendaColeccionable.tiendaanime.dto.RegistroRequest;
+import tc.tiendaColeccionable.tiendaanime.dto.TokenResponse;
 import tc.tiendaColeccionable.tiendaanime.dto.UsuarioResponse;
 import tc.tiendaColeccionable.tiendaanime.entity.Usuarios;
 import tc.tiendaColeccionable.tiendaanime.repository.UsuariosRepository;
@@ -51,6 +54,22 @@ public class AuthService {
         Usuarios guardar= usuarioRepository.save(user);
 
         return toResponse(guardar);
+    }
+
+    public TokenResponse login(@Valid @NotNull LoginRequest loginRequest){
+        String email= loginRequest.email().strip().toLowerCase(Locale.ROOT);
+
+        Usuarios user= usuarioRepository.findByEmail(email).orElse(null);
+
+        String hash= user==null ? hashSimulado : user.getPasswordHash();
+
+        boolean passwordCorrecta= passwordEncoder.matches(loginRequest.password(),hash);
+
+        if(user==null || !passwordCorrecta){
+           throw new BadCredentialsException("el correo o la contraseña estan incorrectas");
+        }
+
+        return jwtService.generar(user);
     }
 
     private UsuarioResponse toResponse(Usuarios usuarios){
