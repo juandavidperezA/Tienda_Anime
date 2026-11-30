@@ -40,4 +40,21 @@ public class Productos {
         this.precio = precio;
         this.cantidad = cantidad;
     }
+
+    public void descontarStock(int cantidadSolicitada) {
+
+        if (cantidadSolicitada <= 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad debe ser mayor a cero"
+            );
+        }
+
+        if (cantidadSolicitada > this.cantidad) {
+            throw new IllegalArgumentException(
+                    "Stock insuficiente del producto"
+            );
+        }
+
+        this.cantidad -= cantidadSolicitada;
+    }
 }

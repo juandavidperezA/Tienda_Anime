@@ -61,6 +61,7 @@ public class PedidoService {
                     .orElseThrow(()->new IllegalArgumentException("No se encontro productos con el ID="+ detalle.productoId()));
 
             pedidos.agregarDetalle(productos, detalle.cantidad());
+            productos.descontarStock(detalle.cantidad());
         }
 
         BigDecimal subtotal= pedidos.calcularSubtotal();
