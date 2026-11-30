@@ -57,7 +57,7 @@ public class CategoriaController {
 
         URI ubicacion= ServletUriComponentsBuilder
                 .fromCurrentRequest()
-                .path("/${id}")
+                .path("/{id}")
                 .buildAndExpand(resultado.id())
                 .toUri();
 

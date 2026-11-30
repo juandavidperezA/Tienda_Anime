@@ -33,7 +33,7 @@ public class PedidoController {
             summary ="Crear un pedido",
             description = """
                     Recibe productos y cantidades.
-                    El Servidor obtiene los ´recops deñ catalogo 
+                    El servidor obtiene los precios del catalogo
                     y calcula subtotal, descuento y total.
                     """
     )

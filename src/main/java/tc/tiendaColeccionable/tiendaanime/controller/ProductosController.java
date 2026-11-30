@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -27,6 +28,7 @@ public class ProductosController {
 
     @PostMapping
     @Operation(summary = "Crear productos")
+    @ApiResponse(responseCode = "201", description = "Producto creado")
     public ResponseEntity<ProductoResponse> crear(@Valid @RequestBody ProductosRequest request){
         ProductoResponse resultado= productosService.crear(request);
 

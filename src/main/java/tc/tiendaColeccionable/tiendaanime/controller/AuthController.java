@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import tc.tiendaColeccionable.tiendaanime.dto.LoginRequest;
 import tc.tiendaColeccionable.tiendaanime.dto.RegistroRequest;
 import tc.tiendaColeccionable.tiendaanime.dto.TokenResponse;
@@ -26,6 +29,9 @@ public class AuthController {
     }
 
     @PostMapping("/registrarse")
+    @Operation(summary = "Registrar un usuario")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "201", description = "Usuario creado")
     public ResponseEntity<UsuarioResponse> registrarse(@Valid @RequestBody RegistroRequest request){
         UsuarioResponse user= service.registrar(request);
 
@@ -33,6 +39,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Iniciar sesion")
+    @SecurityRequirements
+    @ApiResponse(responseCode = "200", description = "Autenticacion exitosa")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request){
         TokenResponse response= service.login(request);
 
