@@ -1,26 +1,115 @@
 import {CONFIG} from './config.js';
-import {api} from './api.js';
-import {demo} from './demo.js';
-const params=new URLSearchParams(location.search), real=params.get('mode')==='api', admin=params.get('demo')==='admin';
-const state=real?{categories:[],products:[],orders:[]}:structuredClone(demo), cart=new Map();
+import {api,session} from './api.js';
+
+const admin=session.isAdmin();
+const state={categories:[],products:[],orders:[]}, cart=new Map();
+if(!session.get()) location.replace('index.html?expired=1');
+window.addEventListener('session-expired',()=>location.replace('index.html?expired=1'));
 const view=document.querySelector('#view'), notice=document.querySelector('#notice');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>new Intl.NumberFormat(CONFIG.locale,{style:'currency',currency:CONFIG.currency}).format(v);
 const msg=t=>notice.textContent=t;
-const routes=real?['Categorías']:['Inicio','Catálogo','Categorías','Carrito','Pedidos'];
+const routes=['Inicio','Catálogo','Categorías','Carrito','Pedidos'];
 let route=routes[0];
-document.querySelector('#mode').textContent=real?'API REAL · CATEGORÍAS':`DEMO · ${admin?'ADMIN':'CLIENTE'}`;
-msg(real?'Solo categorías conectadas. La API debe estar iniciada y permitir CORS.':'Demostración: los cambios son ficticios y se pierden al recargar.');
+document.querySelector('#mode').textContent=admin?'ADMINISTRADOR':'CLIENTE';
+document.querySelector('aside').insertAdjacentHTML('beforeend','<button id="logout" class="secondary">Cerrar sesión</button>');
+document.querySelector('#logout').addEventListener('click',()=>{session.clear();location.assign('index.html');});
+msg('Cargando datos del servidor...');
 function table(headers,rows){return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
 function render(){document.querySelector('#heading').textContent=route;document.querySelector('#nav').innerHTML=routes.map(r=>`<button data-route="${r}" class="${r===route?'active':''}">${r}${r==='Carrito'?` (${cart.size})`:''}</button>`).join('');
-if(route==='Inicio'){view.innerHTML=`<div class="hero"><div><small>BIENVENIDO A TU UNIVERSO</small><h2>Tu pasión, <em>sin límites.</em></h2><p>Descubre figuras y coleccionables.</p><button data-route="Catálogo">Explorar catálogo →</button></div><img src="img/login_img.png" alt="Mascota"></div><div class="grid">${[['Productos',state.products.length],['Categorías',state.categories.length],['Pedidos',state.orders.length],['Ventas demo',money(state.orders.reduce((s,o)=>s+o.total,0))]].map(([k,v])=>`<div class="stat">${k}<strong>${v}</strong></div>`).join('')}</div>`;}
-if(route==='Catálogo'){view.innerHTML=`<div class="toolbar"><input id="search" placeholder="Buscar producto"><select id="filter"><option value="">Todas las categorías</option>${state.categories.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>${admin?`<form id="product" class="panel"><h2>Nuevo producto</h2><div class="form-grid"><label>Nombre<input name="nombre" maxlength="150" required></label><label>Precio<input name="precio" type="number" min="0.01" step="0.01" required></label><label>Stock<input name="cantidad" type="number" min="0" step="1" required></label><label>Categoría<select name="categoriaId" required>${state.categories.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></label></div><button>Crear producto demo</button></form>`:''}<div class="grid" id="products"></div>`;products();}
-if(route==='Categorías'){view.innerHTML=`${admin||real?'<form id="category" class="panel"><h2>Nueva categoría</h2><label>Nombre<input name="nombre" maxlength="100" required></label><button>Crear categoría</button></form>':''}<div class="panel">${real?'<button class="secondary" data-refresh>Actualizar</button>':''}${table(['ID','Nombre'],state.categories.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.nombre)}</td></tr>`))}</div>`;}
-if(route==='Carrito'){const lines=[...cart].map(([id,q])=>[state.products.find(p=>p.id===id),q]);view.innerHTML=`<div class="panel">${lines.length?table(['Producto','Cantidad','Importe',''],lines.map(([p,q])=>`<tr><td>${esc(p.nombre)}</td><td><input aria-label="Cantidad" data-quantity="${p.id}" type="number" min="1" max="${p.cantidad}" value="${q}"></td><td>${money(p.precio*q)}</td><td><button class="secondary" data-remove="${p.id}">Quitar</button></td></tr>`)):'<p>Tu carrito está vacío.</p>'}<div class="total">Total estimado: ${money(lines.reduce((s,[p,q])=>s+p.precio*q,0))}</div><form id="order"><label>ID del cliente (demo)<input name="clienteId" type="number" min="1" step="1" value="1" required></label><button ${lines.length?'':'disabled'}>Registrar pedido demo</button></form></div>`;}
-if(route==='Pedidos'){view.innerHTML=`<div class="panel">${table(['ID','Cliente','Fecha','Estado','Total'],state.orders.map(o=>`<tr><td>#${o.id}</td><td>${o.clienteId}</td><td>${esc(o.fecha)}</td><td>${esc(o.estado)}</td><td>${money(o.total)}</td></tr>`))}${state.orders.length?'':'<p>No hay pedidos registrados.</p>'}</div>${state.orders.map(o=>`<div class="panel"><h3>Pedido #${o.id}</h3>${table(['Producto','Cantidad','Importe'],o.detalles.map(d=>`<tr><td>${esc(d.productosNombre)}</td><td>${d.cantidad}</td><td>${money(d.importe)}</td></tr>`))}</div>`).join('')}`;}}
+    if(route==='Inicio'){view.innerHTML=`<div class="hero"><div><small>BIENVENIDO A TU UNIVERSO</small><h2>Tu pasión, <em>sin límites.</em></h2><p>Descubre figuras y coleccionables.</p><button data-route="Catálogo">Explorar catálogo →</button></div><img src="img/login_img.png" alt="Mascota"></div><div class="grid">${[['Productos',state.products.length],['Categorías',state.categories.length],['Pedidos',state.orders.length],['Total de pedidos',money(state.orders.reduce((s,o)=>s+o.total,0))]].map(([k,v])=>`<div class="stat">${k}<strong>${v}</strong></div>`).join('')}</div>`;}
+    if(route==='Catálogo'){view.innerHTML=`<div class="toolbar"><input id="search" placeholder="Buscar producto"><select id="filter"><option value="">Todas las categorías</option>${state.categories.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>${admin?`<form id="product" class="panel"><h2>Nuevo producto</h2><div class="form-grid"><label>Nombre<input name="nombre" maxlength="150" required></label><label>Precio<input name="precio" type="number" min="0.01" step="0.01" required></label><label>Stock<input name="cantidad" type="number" min="0" step="1" required></label><label>Categoría<select name="categoriaId" required>${state.categories.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></label></div><button>Crear producto</button></form>`:''}<div class="grid" id="products"></div>`;products();}
+    if(route==='Categorías'){view.innerHTML=`${admin?'<form id="category" class="panel"><h2>Nueva categoría</h2><label>Nombre<input name="nombre" maxlength="100" required></label><button>Crear categoría</button></form>':''}<div class="panel"><button class="secondary" data-refresh>Actualizar</button>${table(['ID','Nombre'],state.categories.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.nombre)}</td></tr>`))}</div>`;}
+    if(route==='Carrito'){const lines=[...cart].map(([id,q])=>[state.products.find(p=>p.id===id),q]);view.innerHTML=`<div class="panel">${lines.length?table(['Producto','Cantidad','Importe',''],lines.map(([p,q])=>`<tr><td>${esc(p.nombre)}</td><td><input aria-label="Cantidad" data-quantity="${p.id}" type="number" min="1" max="${p.cantidad}" value="${q}"></td><td>${money(p.precio*q)}</td><td><button class="secondary" data-remove="${p.id}">Quitar</button></td></tr>`)):'<p>Tu carrito está vacío.</p>'}<div class="total">Total estimado: ${money(lines.reduce((s,[p,q])=>s+p.precio*q,0))}</div><form id="order"><button ${lines.length?'':'disabled'}>Confirmar pedido</button></form></div>`;}
+    if(route==='Pedidos'){view.innerHTML=`<div class="panel">${table(['ID','Cliente','Fecha','Estado','Total'],state.orders.map(o=>`<tr><td>#${o.id}</td><td>${esc(o.usuarioId)}</td><td>${esc(o.fecha)}</td><td>${esc(o.estado)}</td><td>${money(o.total)}</td></tr>`))}${state.orders.length?'':'<p>No hay pedidos registrados.</p>'}</div>${state.orders.map(o=>`<div class="panel"><h3>Pedido #${esc(o.id)}</h3><p>Subtotal: ${money(o.subtotal)} · Descuento: ${Number(o.descuento)*100}% · Total: ${money(o.total)}</p>${table(['Producto','Cantidad','Importe'],o.detalles.map(d=>`<tr><td>${esc(d.productosNombre)}</td><td>${d.cantidad}</td><td>${money(d.importe)}</td></tr>`))}</div>`).join('')}`;}}
 function products(){const search=document.querySelector('#search').value.toLowerCase(), filter=document.querySelector('#filter').value;document.querySelector('#products').innerHTML=state.products.filter(p=>p.nombre.toLowerCase().includes(search)&&(!filter||String(p.categoriaId)===filter)).map(p=>`<article class="product"><div class="art">${({1:'⚔️',2:'🧸',3:'🎮'})[p.categoriaId]||'📦'}</div><small>${esc(p.nombreCategoria)}</small><h3>${esc(p.nombre)}</h3><p>Stock: ${p.cantidad}</p><strong>${money(p.precio)}</strong><button data-add="${p.id}" ${p.cantidad?'':'disabled'}>Agregar al carrito</button></article>`).join('')||'<p>No hay productos.</p>';}
-async function refresh(){try{state.categories=await api.categories.list();render();msg('Categorías cargadas desde Spring Boot.');}catch(e){msg('No se pudieron cargar las categorías: '+e.message);}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.route){route=b.dataset.route;render();}if(b.dataset.add){const id=Number(b.dataset.add),p=state.products.find(p=>p.id===id),q=cart.get(id)||0;if(q>=p.cantidad){msg('No hay más stock disponible.');return;}cart.set(id,q+1);msg('Producto agregado (demo).');render();}if(b.dataset.remove){cart.delete(Number(b.dataset.remove));render();}if(b.hasAttribute('data-refresh'))refresh();});
-document.addEventListener('input',e=>{if(e.target.id==='search')products();});document.addEventListener('change',e=>{if(e.target.id==='filter')products();if(e.target.dataset.quantity){const id=Number(e.target.dataset.quantity),q=Number(e.target.value),p=state.products.find(p=>p.id===id);if(Number.isInteger(q)&&q>=1&&q<=p.cantidad)cart.set(id,q);render();}});
-document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),button=f.querySelector('button');button.disabled=true;try{if(f.id==='category'){const nombre=d.nombre.trim();if(!nombre)throw Error('Escribe un nombre.');if(real){await api.categories.create(nombre);await refresh();}else{state.categories.push({id:Math.max(0,...state.categories.map(c=>c.id))+1,nombre});render();msg('Categoría demo creada.');}}if(f.id==='product'&&admin&&!real){const c=state.categories.find(c=>c.id===Number(d.categoriaId));if(!c||!d.nombre.trim())throw Error('Datos inválidos.');state.products.push({id:Math.max(0,...state.products.map(p=>p.id))+1,nombre:d.nombre.trim(),precio:Number(d.precio),cantidad:Number(d.cantidad),categoriaId:c.id,nombreCategoria:c.nombre});render();msg('Producto demo creado.');}if(f.id==='order'&&!real&&cart.size){const clienteId=Number(d.clienteId);const detalles=[...cart].map(([productoId,cantidad])=>({productoId,cantidad}));const payload={clienteId,detalles};if(!Number.isSafeInteger(clienteId)||clienteId<1)throw Error('Cliente inválido.');const detail=payload.detalles.map(({productoId,cantidad})=>{const p=state.products.find(p=>p.id===productoId);if(cantidad>p.cantidad)throw Error('Stock insuficiente.');return {p,cantidad,productosNombre:p.nombre,precioUnitario:p.precio,importe:p.precio*cantidad};});const subtotal=detail.reduce((s,d)=>s+d.importe,0);detail.forEach(d=>d.p.cantidad-=d.cantidad);state.orders.push({id:state.orders.length+1,clienteId,fecha:new Date().toLocaleString('es-CO'),estado:'DEMO',subtotal,descuento:0,total:subtotal,detalles:detail.map(({p,...d})=>d)});cart.clear();route='Pedidos';render();msg('Pedido simulado. No se envió a PostgreSQL.');}}catch(error){msg(error.message);}finally{button.disabled=false;}});
-render();if(real)refresh();
+
+let busy=false;
+async function refresh(){
+    const results=await Promise.allSettled([api.categories.list(),api.products.list(),admin?api.orders.list():api.orders.mine()]);
+    const names=['categories','products','orders'], errors=[];
+    results.forEach((result,i)=>{
+        if(result.status==='fulfilled') state[names[i]]=result.value;
+        else errors.push(result.reason.message);
+    });
+    for(const [id,q] of cart){
+        const p=state.products.find(p=>p.id===id);
+        if(!p||p.cantidad<=0) cart.delete(id);
+        else if(q>p.cantidad) cart.set(id,p.cantidad);
+    }
+    render();
+    if(errors.length) throw Error([...new Set(errors)].join(' '));
+}
+async function reload(){
+    if(busy)return;
+    busy=true;
+    try{await refresh();msg('Datos actualizados desde Spring Boot.');}
+    catch(error){msg(error.message);}
+    finally{busy=false;}
+}
+document.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    if(busy && (button.dataset.route||button.dataset.add||button.dataset.remove)){msg('Espera a que termine la operación.');return;}
+    if(button.dataset.route){route=button.dataset.route;render();}
+    if(button.dataset.add){
+        const id=Number(button.dataset.add),p=state.products.find(p=>p.id===id),quantity=cart.get(id)||0;
+        if(!p||quantity>=p.cantidad){msg('No hay más existencias disponibles.');return;}
+        cart.set(id,quantity+1);render();msg('Producto agregado al carrito.');
+    }
+    if(button.dataset.remove){cart.delete(Number(button.dataset.remove));render();}
+    if(button.hasAttribute('data-refresh'))reload();
+});
+document.addEventListener('input',event=>{if(event.target.id==='search')products();});
+document.addEventListener('change',event=>{
+    if(event.target.id==='filter')products();
+    if(event.target.dataset.quantity){
+        const id=Number(event.target.dataset.quantity),quantity=Number(event.target.value),p=state.products.find(p=>p.id===id);
+        if(busy){render();return;}
+        if(p&&Number.isSafeInteger(quantity)&&quantity>=1&&quantity<=p.cantidad)cart.set(id,quantity);
+        else msg('Cantidad inválida o superior a las existencias.');
+        render();
+    }
+});
+document.addEventListener('submit',async event=>{
+    const form=event.target;
+    if(!['category','product','order'].includes(form.id))return;
+    event.preventDefault();
+    if(busy||!form.reportValidity())return;
+    busy=true;
+    const button=form.querySelector('button'),data=Object.fromEntries(new FormData(form));
+    button.disabled=true;
+    let saved=false,success='';
+    try{
+        if(form.id==='category'){
+            if(!admin)throw Error('Solo un administrador puede crear categorías.');
+            const nombre=data.nombre.trim();
+            if(!nombre)throw Error('Escribe un nombre.');
+            await api.categories.create(nombre);success='Categoría guardada.';
+        }
+        if(form.id==='product'){
+            if(!admin)throw Error('Solo un administrador puede crear productos.');
+            const body={nombre:data.nombre.trim(),precio:Number(data.precio),cantidad:Number(data.cantidad),categoriaId:Number(data.categoriaId)};
+            if(!body.nombre||!Number.isFinite(body.precio)||body.precio<=0||!Number.isSafeInteger(body.cantidad)||body.cantidad<0||!Number.isSafeInteger(body.categoriaId)||body.categoriaId<=0)throw Error('Revisa los datos del producto.');
+            await api.products.create(body);success='Producto guardado.';
+        }
+        if(form.id==='order'){
+            if(!cart.size)throw Error('El carrito está vacío.');
+            const detalles=[...cart].map(([productoId,cantidad])=>({productoId,cantidad}));
+            const order=await api.orders.create(detalles);
+            cart.clear();route='Pedidos';
+            success='Pedido #'+order.id+' guardado. Total: '+money(order.total);
+        }
+        saved=true;form.reset();
+        try{await refresh();msg(success);}
+        catch(error){msg(success+' No se pudo actualizar toda la vista: '+error.message);}
+    }catch(error){
+        msg(error.message);
+    }finally{
+        busy=false;button.disabled=false;
+        if(saved)render();
+    }
+});
+render();
+if(session.get())reload();
+
